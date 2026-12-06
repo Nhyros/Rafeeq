@@ -1,6 +1,6 @@
 export default function AddChildPage() {
   return (
-    <div className="h-screen bg-palette-warmWhite">
+    <div className="max-w-[720px] bg-palette-warmWhite">
 
     </div>
   );
