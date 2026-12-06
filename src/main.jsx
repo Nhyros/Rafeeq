@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import "./index.css";
 
+
 const fallbackRoute = sessionStorage.getItem("github-pages-route");
 if (fallbackRoute) {
   sessionStorage.removeItem("github-pages-route");
