@@ -13,3 +13,10 @@ body {
   min-height: 100vh;
   margin: 0;
 }
+
+button{
+  @apply p-3 cursor-pointer rounded-[14px] border-0
+  bg-palette-medicalTeal text-[17px] font-extrabold text-white
+    hover:brightness-95 focus-visible:outline focus-visible:outline-2
+  focus-visible:outline-palette-medicalTeal focus-visible:outline-offset-2
+}

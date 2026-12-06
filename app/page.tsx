@@ -15,7 +15,7 @@ export default function HomePage() {
       </p>
       <Link href="/child/add">
         <button
-          className="h-[52px] min-w-[156px] cursor-pointer rounded-[14px] border-0 bg-palette-medicalTeal text-[17px] font-extrabold text-white hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-palette-medicalTeal focus-visible:outline-offset-2"
+          className="button"
           type="button"
         >
           أضف طفلك الاول
