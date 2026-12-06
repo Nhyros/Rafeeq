@@ -1,5 +1,6 @@
 // tailwind.config.js
 export default {
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
       colors: {
@@ -10,6 +11,11 @@ export default {
           warmWhite: "#FAF8F2", // الأبيض الدافئ
           cream: "#F2E8D5", // الكريمي
           softPeach: "#F3C6AE", // لمسات خوخيّة خفيفة
+          ink: "#263B35",
+          muted: "#68756F",
+          border: "#E8E3D8",
+          softSage: "#EDF5F1",
+          paleSage: "#E8F4EF",
         },
       },
     },
