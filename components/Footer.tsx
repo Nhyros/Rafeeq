@@ -1,4 +1,4 @@
-function Footer() {
+export default function Footer() {
   return (
     <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-palette-border bg-white px-[clamp(20px,6vw,72px)] py-3 text-center text-[13px] leading-normal text-palette-muted [direction:rtl] max-[720px]:flex-col max-[720px]:gap-1.5 max-[720px]:px-5">
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
@@ -30,5 +30,3 @@ function Footer() {
     </footer>
   );
 }
-
-export default Footer;

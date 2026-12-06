@@ -1,6 +1,6 @@
 import { Heart } from "lucide-react";
 
-function Header() {
+export default function Header() {
   return (
     <header className="flex h-full items-center justify-between border-b border-palette-border bg-white px-[clamp(20px,6vw,72px)] max-[720px]:px-5">
       <div className="flex items-center gap-2">
@@ -12,5 +12,3 @@ function Header() {
     </header>
   );
 }
-
-export default Header;
