@@ -85,4 +85,4 @@
 
 يدعم المشروع النشر التلقائي عبر GitHub Actions. ادفع التغييرات إلى فرع `main`، ثم من إعدادات المستودع اختر **Settings → Pages → Build and deployment → GitHub Actions**. بعد نجاح سير العمل، سيكون الموقع متاحًا على `https://nhyros.github.io/Rafeeq/`.
 
-يستخدم الموقع روابط hash للمسارات حتى تعمل الصفحات المباشرة وإعادة التحميل على GitHub Pages.
+
