@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { emoji, z } from "zod";
 
 const numberInput = (value: unknown) =>
   typeof value === "number" && Number.isNaN(value) ? undefined : value;
@@ -18,6 +18,7 @@ const childSchema = z.object({
     numberInput,
     z.number({ error: "الوزن مطلوب" }).positive("الوزن مطلوب"),
   ),
+  emojies: z.enum(['🐘','🐼','🐢','🦊','🐰','🐻'],{ error: "الشكل مطلوب" })
 });
 
 export default childSchema;

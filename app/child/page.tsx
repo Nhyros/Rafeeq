@@ -1,12 +1,15 @@
+'use client';
+import { useLocalStorage } from "@uidotdev/usehooks";
+import type { Child } from '@/lib/childSchema';
+
 export default function ChildPage() {
+
+  const [child] = useLocalStorage<Child | null>("child", null);
+
   return (
     <section className="max-w-[720px] self-center px-[clamp(24px,8vw,96px)] py-16 max-[720px]:min-h-[360px] max-[720px]:px-5 max-[720px]:py-12">
-      <h1 className="m-0 text-[clamp(38px,6vw,64px)] leading-[1.25] tracking-[-1px] text-palette-ink">
-        ملف الطفل
-      </h1>
-      <p className="mb-8 mt-4 text-[clamp(17px,2vw,20px)] leading-[1.8] text-palette-muted max-[720px]:mb-6">
-        تابع معلومات طفلك الصحية في مكان واحد.
-      </p>
+      
     </section>
   );
+
 }
