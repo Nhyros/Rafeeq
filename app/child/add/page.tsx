@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {  useForm } from 'react-hook-form';
 import type { Child } from '@/lib/childSchema';
 import {  type z } from 'zod';
-import { useLocalStorage } from "@uidotdev/usehooks";
 import { useRouter } from "next/navigation";
 import { useState } from 'react';
 import type { FieldPath } from "react-hook-form";
@@ -13,18 +12,18 @@ import type { FieldPath } from "react-hook-form";
 export default function AddChildPage() {
   const addChildSchema = [
     { registerName: "name", type:'string', placeHoldeer: 'اسم الطفل' , },
-    { registerName: "age", type:'number', placeHoldeer: "عمر الطفل" },
+    { registerName: "dateOfBirth", type:'date', placeHoldeer: "تاريخ ميلاد الطفل" },
     { registerName: "gender", placeHoldeer: "اختر جنس الطفل" , type:'select', options:["ولد", "بنت", "آخر"] },
     { registerName: "height", type:'number', placeHoldeer: "طول الطفل (سم)" },
     { registerName: "weight", type:'number', placeHoldeer: "وزن الطفل (كم)" },
     { registerName: "emojies",placeHoldeer: "اختر شكل", type:'select', options:['🐘','🐼','🐢','🦊','🐰','🐻'] },
 ] as const
-  const [, setChild] = useLocalStorage<Child | null>("child", null);
   const router = useRouter();
   const [storageError,setStorageError] = useState<null|string>(null)
   const 
   {
     register,
+    watch,
     formState:{errors},
     handleSubmit,
     reset
@@ -34,10 +33,18 @@ export default function AddChildPage() {
       resolver: zodResolver(childSchema)
     }
   )
+  const dateOfBirth = watch("dateOfBirth");
 
   function onSubmit(data: Child) {
     try {
-      setChild(data);
+      const id = crypto.randomUUID()
+      const savedChildren = window.localStorage.getItem("child");
+      const existing = savedChildren ? JSON.parse(savedChildren) as Child | Child[] : [];
+      const children = Array.isArray(existing) ? existing : [existing];
+      window.localStorage.setItem(
+        "child",
+        JSON.stringify([...children, { ...data, id }])
+      );
       setStorageError(null);
       reset();
       router.push("/child");
@@ -55,8 +62,27 @@ export default function AddChildPage() {
           const error = errors[name]?.message;
                 return (
                   <div  className='w-full flex justify-center flex-col items-center' key={item.registerName}>
-                    {item.type === "select" ? (
+                    {item.type === "date" ? (
+                      <label className="group relative w-full" htmlFor={name}>
+                        {!dateOfBirth && (
+                          <span className="pointer-events-none absolute right-10 top-1/2 -translate-y-1/2 text-palette-muted group-focus-within:hidden">
+                            {item.placeHoldeer}
+                          </span>
+                        )}
+                        <input
+                          id={name}
+                          className={`w-full rounded-lg border border-palette-border bg-white p-2 ${
+                            dateOfBirth
+                              ? "text-palette-ink"
+                              : "text-transparent focus:text-palette-ink"
+                          }`}
+                          type="date"
+                          {...register(name)}
+                        />
+                      </label>
+                    ) : item.type === "select" ? (
                       <select
+                          id={name}
                           className="w-full bg-white p-2 border rounded-lg"
                           defaultValue=""
                           {...register(name)}
@@ -72,7 +98,8 @@ export default function AddChildPage() {
                         </select>
                       ) : (
                         <input
-                          className="p-2 border rounded-lg"
+                          id={name}
+                          className="w-full border rounded-lg p-2"
                           type={item.type === 'number' ? "number" : "text"}
                           placeholder={item.placeHoldeer}
                           {...register(
