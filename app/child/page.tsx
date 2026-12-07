@@ -1,10 +1,18 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useLocalStorage } from "@uidotdev/usehooks";
 import dayjs from "dayjs";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { useLocalStorage } from "@uidotdev/usehooks";
+import {
+  storedGrowthRecordSchema,
+  type GrowthRecord,
+} from "@/lib/growthRecordSchema";
 import type { Child } from "@/lib/childSchema";
+
+type SavedChild = Child & { id?: string };
+type Measurement = "height" | "weight";
 
 function getAge(dateOfBirth: string) {
   return dayjs().diff(dayjs(`${dateOfBirth}T00:00`), "year");
@@ -13,21 +21,58 @@ function getAge(dateOfBirth: string) {
 function ViewProfile({
   child,
   onBack,
+  onUpdateMeasurement,
 }: {
-  child: Child;
+  child: SavedChild;
   onBack: () => void;
+  onUpdateMeasurement: (measurement: Measurement, value: number) => void;
 }) {
-  const details = [
+  const [editingMeasurement, setEditingMeasurement] =
+    useState<Measurement | null>(null);
+  const [measurementValue, setMeasurementValue] = useState("");
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const details: {
+    label: string;
+    value: string;
+    measurement?: Measurement;
+  }[] = [
     {
       label: "العمر",
       value: child.dateOfBirth
         ? `${getAge(child.dateOfBirth)} سنة`
         : "غير محدد",
-      editable: false,
     },
-    { label: "الطول", value: `${child.height} سم`, editable: true },
-    { label: "الوزن", value: `${child.weight} كجم`, editable: true },
+    {
+      label: "الطول",
+      value: `${child.height} سم`,
+      measurement: "height",
+    },
+    {
+      label: "الوزن",
+      value: `${child.weight} كجم`,
+      measurement: "weight",
+    },
   ];
+
+  function submitMeasurement(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editingMeasurement) return;
+
+    const value = Number(measurementValue);
+    if (!Number.isFinite(value) || value <= 0) {
+      setSaveError("أدخل قيمة أكبر من صفر.");
+      return;
+    }
+
+    try {
+      onUpdateMeasurement(editingMeasurement, value);
+      setEditingMeasurement(null);
+      setSaveError(null);
+    } catch {
+      setSaveError("تعذر حفظ القياس، يرجى المحاولة لاحقًا.");
+    }
+  }
 
   return (
     <section className="w-full max-w-[720px] justify-self-center self-center px-5 ">
@@ -60,16 +105,72 @@ function ViewProfile({
         </header>
 
         <div className="grid gap-3 p-5 sm:grid-cols-3">
-          {details.map(({ label, value, editable }) => (
+          {details.map(({ label, value, measurement }) => (
             <div key={label} className="rounded-2xl bg-palette-warmWhite p-4">
               <p className="m-0 text-sm text-palette-muted">{label}</p>
               <p className="mb-3 mt-2 text-xl font-bold text-palette-ink">
                 {value}
               </p>
-              {editable && (
-                <button type="button" className="w-full">
-                  حدث {label}
-                </button>
+              {measurement && (
+                <>
+                  <button
+                    type="button"
+                    className="w-full"
+                    onClick={() => {
+                      setEditingMeasurement(measurement);
+                      setMeasurementValue(String(child[measurement]));
+                      setSaveError(null);
+                    }}
+                  >
+                    حدث {label}
+                  </button>
+                  {editingMeasurement === measurement && (
+                    <form
+                      className="mt-3 flex flex-col gap-2"
+                      onSubmit={submitMeasurement}
+                    >
+                      <label
+                        htmlFor={`update-${measurement}`}
+                        className="text-sm text-palette-muted"
+                      >
+                        القيمة الجديدة (
+                        {measurement === "height" ? "سم" : "كجم"})
+                      </label>
+                      <input
+                        id={`update-${measurement}`}
+                        type="number"
+                        min="0.01"
+                        step="any"
+                        required
+                        value={measurementValue}
+                        onChange={(event) =>
+                          setMeasurementValue(event.target.value)
+                        }
+                        className="w-full rounded-lg border border-gray-300 bg-white p-2 text-gray-900"
+                      />
+                      <div className="flex gap-2">
+                        <button type="submit" className="flex-1">
+                          حفظ
+                        </button>
+                        <button
+                          type="button"
+                          className="flex-1 bg-gray-400 hover:brightness-95"
+                          onClick={() => {
+                            setEditingMeasurement(null);
+                            setSaveError(null);
+                          }}
+                        >
+                          إلغاء
+                        </button>
+                      </div>
+                      {saveError && (
+                        <p role="alert" className="m-0 text-sm text-red-600">
+                          {saveError}
+                        </p>
+                      )}
+                    </form>
+                  )}
+                </>
               )}
             </div>
           ))}
@@ -81,17 +182,22 @@ function ViewProfile({
 }
 
 function ChildList() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [savedChildren, setSavedChildren] = useLocalStorage<
-    Child | (Child | null)[] | null
+    SavedChild | (SavedChild | null)[] | null
   >("child", null);
   const [viewProfileIndex, setViewProfileIndex] = useState<number | null>(null);
   const [dismissSingleProfile, setDismissSingleProfile] = useState(false);
 
   const children = savedChildren
     ? Array.isArray(savedChildren)
-      ? savedChildren.filter((child): child is Child => child !== null)
+      ? savedChildren.filter((child): child is SavedChild => child !== null)
       : [savedChildren]
     : [];
+  const requestedChildIndex = children.findIndex(
+    (child) => child.id === searchParams.get("childId"),
+  );
 
   function deleteProfile(index: number) {
     const remainingChildren = children.filter(
@@ -100,19 +206,59 @@ function ChildList() {
     setSavedChildren(remainingChildren.length ? remainingChildren : null);
   }
 
+  function updateMeasurement(
+    childIndex: number,
+    measurement: Measurement,
+    value: number,
+  ) {
+    const child = children[childIndex];
+    if (!child?.id) {
+      throw new Error("The selected child has no saved identifier.");
+    }
+
+    const updatedChild = { ...child, [measurement]: value };
+    const updatedChildren = children.map((savedChild, index) =>
+      index === childIndex ? updatedChild : savedChild,
+    );
+    const savedRecords = window.localStorage.getItem("growthRecords");
+    const parsed: unknown = savedRecords ? JSON.parse(savedRecords) : [];
+    const existing = storedGrowthRecordSchema.array().parse(parsed);
+    const record: GrowthRecord = {
+      id: crypto.randomUUID(),
+      childId: child.id,
+      childName: child.name,
+      height: measurement === "height" ? value : child.height,
+      weight: measurement === "weight" ? value : child.weight,
+      measuredAt: dayjs().format("YYYY-MM-DD"),
+    };
+
+    window.localStorage.setItem(
+      "growthRecords",
+      JSON.stringify([...existing, record]),
+    );
+    setSavedChildren(updatedChildren);
+    window.dispatchEvent(new Event("growth-records-updated"));
+  }
+
   const profileIndex =
-    viewProfileIndex ??
-    (!dismissSingleProfile && children.length === 1 ? 0 : null);
+    requestedChildIndex >= 0
+      ? requestedChildIndex
+      : viewProfileIndex ??
+        (!dismissSingleProfile && children.length === 1 ? 0 : null);
   const profileToShow =
     profileIndex === null ? null : children[profileIndex] ?? null;
 
-  if (profileToShow !== null) {
+  if (profileToShow !== null && profileIndex !== null) {
     return (
       <ViewProfile
         child={profileToShow}
+        onUpdateMeasurement={(measurement, value) =>
+          updateMeasurement(profileIndex, measurement, value)
+        }
         onBack={() => {
           setViewProfileIndex(null);
           setDismissSingleProfile(true);
+          router.replace("/child");
         }}
       />
     );
@@ -213,5 +359,9 @@ export default function ChildProfile() {
 
   if (!isMounted) return null;
 
-  return <ChildList />;
+  return (
+    <Suspense fallback={null}>
+      <ChildList />
+    </Suspense>
+  );
 }
