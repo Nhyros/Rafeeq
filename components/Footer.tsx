@@ -8,7 +8,7 @@ export default function Footer() {
             Nhyros
           </strong>
         </span>
-        <span>حابب تعمل شي مشابه؟ تواصل معي:</span>
+        <span>حابب تعمل اشي مشابه؟ تواصل معي:</span>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
         <a
@@ -17,14 +17,14 @@ export default function Footer() {
           target="_blank"
           rel="noreferrer"
         >
-          GitHub <span dir="ltr">@nhyros</span>
+           <span dir="ltr">@nhyros</span> <span className='text-black'>:GitHub</span>
         </a>
         <a
           className="whitespace-nowrap text-palette-medicalTeal no-underline hover:underline focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-palette-medicalTeal focus-visible:outline-offset-2"
           href="mailto:nhyros@proton.me"
           dir="ltr"
         >
-          nhyros@proton.me
+          <span className='text-black'>Email:</span> <span dir="ltr">nhyros@proton.me</span>
         </a>
       </div>
     </footer>

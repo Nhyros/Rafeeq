@@ -1,12 +1,18 @@
 'use client';
-
 import childSchema from '@/lib/childSchema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {  useForm } from 'react-hook-form';
 import type { Child } from '@/lib/childSchema';
 import type { z } from 'zod';
+import { useLocalStorage } from "@uidotdev/usehooks";
+import { useRouter } from "next/navigation";
+import { useState } from 'react';
 
 export default function AddChildPage() {
+
+  const [, setChild] = useLocalStorage<Child | null>("child", null);
+  const router = useRouter();
+  const [storageError,setStorageError] = useState<null|string>(null)
   const 
   {
     register,
@@ -21,9 +27,16 @@ export default function AddChildPage() {
   )
 
   function onSubmit(data: Child) {
-    console.log(data);
-    reset()
+    try {
+      setChild(data);
+      setStorageError(null);
+      reset();
+      router.push("/child");
+    } catch {
+      setStorageError("فشل حفظ البيانات، يرجى المحاولة لاحقًا");
+    }
   }
+
   return( 
 
     <div className=" flex p-5 justify-center items-center bg-palette-warmWhite">
@@ -69,6 +82,7 @@ export default function AddChildPage() {
         className='button !w-full'>
           أضف طفلك
         </button>
+        {storageError && <div className='text-red-400'>{storageError}</div>}
       </form>
     </div>
 
