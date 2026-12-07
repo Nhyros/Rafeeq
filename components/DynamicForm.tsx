@@ -81,7 +81,7 @@ export default function DynamicForm<
               <div className="group relative w-full">
                 {field.placeholder && !hasDateValue && (
                   <span
-                    className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:hidden"
+                    className="pointer-events-none p-5 absolute top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:hidden"
                     style={{ insetInlineStart: "0.75rem" }}
                   >
                     {field.placeholder}

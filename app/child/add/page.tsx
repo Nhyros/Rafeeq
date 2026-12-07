@@ -49,14 +49,17 @@ export default function AddChildPage() {
   }
 
   return (
-    <div className="flex items-center justify-center bg-palette-warmWhite p-5">
-      <DynamicForm<ChildFormInput, Child>
-        fields={childFields}
-        resolver={zodResolver(childSchema)}
-        onSubmit={saveChild}
-        submitLabel="أضف طفلك"
-        submitErrorMessage="فشل حفظ البيانات، يرجى المحاولة لاحقًا"
-      />
+    <div className="flex items-center justify-center" >
+      <div className=" w-[40%] bg-palette-warmWhite p-5">
+        <DynamicForm<ChildFormInput, Child>
+          fields={childFields}
+          resolver={zodResolver(childSchema)}
+          onSubmit={saveChild}
+          submitLabel="أضف طفلك"
+          submitErrorMessage="فشل حفظ البيانات، يرجى المحاولة لاحقًا"
+        />
+      </div>
     </div>
+
   );
 }
