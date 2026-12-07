@@ -39,8 +39,14 @@ export default function AddChildPage() {
     try {
       const id = crypto.randomUUID()
       const savedChildren = window.localStorage.getItem("child");
-      const existing = savedChildren ? JSON.parse(savedChildren) as Child | Child[] : [];
-      const children = Array.isArray(existing) ? existing : [existing];
+      const existing = savedChildren
+        ? JSON.parse(savedChildren) as Child | (Child | null)[] | null
+        : null;
+      const children = existing
+        ? Array.isArray(existing)
+          ? existing.filter((child): child is Child => child !== null)
+          : [existing]
+        : [];
       window.localStorage.setItem(
         "child",
         JSON.stringify([...children, { ...data, id }])

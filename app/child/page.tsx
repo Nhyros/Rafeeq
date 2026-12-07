@@ -82,14 +82,14 @@ function ViewProfile({
 
 function ChildList() {
   const [savedChildren, setSavedChildren] = useLocalStorage<
-    Child | Child[] | null
+    Child | (Child | null)[] | null
   >("child", null);
   const [viewProfileIndex, setViewProfileIndex] = useState<number | null>(null);
   const [dismissSingleProfile, setDismissSingleProfile] = useState(false);
 
   const children = savedChildren
     ? Array.isArray(savedChildren)
-      ? savedChildren
+      ? savedChildren.filter((child): child is Child => child !== null)
       : [savedChildren]
     : [];
 
@@ -119,8 +119,8 @@ function ChildList() {
   }
 
   return (
-    <section className="w-full max-w-[720px] self-center px-5 ">
-      <div className="mb-6 flex items-center justify-between gap-4">
+    <section className="w-full max-w-[720px] justify-self-center self-center px-5">
+      <div className="mb-6 flex flex-row items-center justify-between gap-4">
         <h1 className="m-0 text-3xl font-extrabold text-palette-ink">
           الأطفال
         </h1>
